@@ -457,16 +457,18 @@ export function ConsultationForm({
         </p>
       )}
 
-      <p className="form-recaptcha-note">
-        Protected by Google reCAPTCHA v3 ·{" "}
-        <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">
-          Privacy
-        </a>{" "}
-        ·{" "}
-        <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer">
-          Terms
-        </a>
-      </p>
+      {Boolean(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY?.trim()) && (
+        <p className="form-recaptcha-note">
+          Protected by Google reCAPTCHA v3 ·{" "}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">
+            Privacy
+          </a>{" "}
+          ·{" "}
+          <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer">
+            Terms
+          </a>
+        </p>
+      )}
     </form>
   );
 }
