@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
 import { CONTACT, LOAN_PRODUCTS } from "@/data/site-content";
+import { validateFullName, validateIndianMobile, validateOptionalEmail } from "@/lib/validation";
 
 interface EnquiryPayload {
   fullName?: string;
@@ -52,20 +53,19 @@ export async function POST(request: Request) {
   const amount = (payload.amount ?? "").trim() || "To be discussed";
   const message = (payload.message ?? "").trim();
 
-  if (fullName.length < 2) {
-    return NextResponse.json({ error: "Please enter your full name." }, { status: 400 });
+  const nameError = validateFullName(fullName);
+  if (nameError) {
+    return NextResponse.json({ error: nameError }, { status: 400 });
   }
 
-  const digits = phone.replace(/\D/g, "");
-  if (digits.length < 10) {
-    return NextResponse.json(
-      { error: "Please enter a valid 10-digit mobile number." },
-      { status: 400 },
-    );
+  const phoneError = validateIndianMobile(phone);
+  if (phoneError) {
+    return NextResponse.json({ error: phoneError }, { status: 400 });
   }
 
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+  const emailError = validateOptionalEmail(email);
+  if (emailError) {
+    return NextResponse.json({ error: emailError }, { status: 400 });
   }
 
   const productLabel =

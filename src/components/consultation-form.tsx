@@ -14,6 +14,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { CONTACT, LOAN_PRODUCTS } from "@/data/site-content";
 import { executeRecaptcha, loadRecaptchaScript } from "@/lib/recaptcha";
+import { validateFullName, validateIndianMobile, validateOptionalEmail } from "@/lib/validation";
 
 interface ConsultationFormProps {
   selectedProductId: string;
@@ -105,16 +106,15 @@ export function ConsultationForm({
 
   const validate = (): FormErrors => {
     const nextErrors: FormErrors = {};
-    if (fullName.trim().length < 2) {
-      nextErrors.fullName = "Please enter your full name.";
-    }
-    const digits = phone.replace(/\D/g, "");
-    if (digits.length < 10) {
-      nextErrors.phone = "Please enter a valid 10-digit mobile number.";
-    }
-    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      nextErrors.email = "Please enter a valid email address.";
-    }
+    const nameError = validateFullName(fullName);
+    if (nameError) nextErrors.fullName = nameError;
+
+    const phoneError = validateIndianMobile(phone);
+    if (phoneError) nextErrors.phone = phoneError;
+
+    const emailError = validateOptionalEmail(email);
+    if (emailError) nextErrors.email = emailError;
+
     if (!activeProductId) {
       nextErrors.productId = "Please select a financial solution.";
     }
@@ -269,10 +269,13 @@ export function ConsultationForm({
           <input
             id={`inq-phone-${activeProductId}`}
             type="tel"
+            inputMode="tel"
+            maxLength={16}
             placeholder="+91 98XXX XXXXX"
             value={phone}
             onChange={(event) => {
-              setPhone(event.target.value);
+              const cleaned = event.target.value.replace(/[^\d+\s-]/g, "");
+              setPhone(cleaned);
               if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
             }}
             aria-invalid={Boolean(errors.phone)}
