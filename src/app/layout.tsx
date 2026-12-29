@@ -63,13 +63,6 @@ export const metadata: Metadata = {
     description:
       "30+ years of financial expertise and 150+ trusted lenders in Chennai. Retail, MSME & corporate loan advisory.",
   },
-  icons: {
-    icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/icon.png", sizes: "512x512", type: "image/png" },
-    ],
-    apple: [{ url: "/apple-icon.png", sizes: "512x512", type: "image/png" }],
-  },
 };
 
 const organizationSchema = {
@@ -82,7 +75,7 @@ const organizationSchema = {
       alternateName: "CLICK4LOANS – Your Loan Strategist",
       url: SITE_URL,
       logo: `${SITE_URL}/icon.png`,
-      image: `${SITE_URL}/opengraph-image`,
+      image: `${SITE_URL}/opengraph-image.jpg`,
       description:
         "One-stop financial supermarket backed by 150+ trusted lenders and 30+ years of expertise offering retail, MSME, and corporate loan advisory in Chennai and across India.",
       telephone: CONTACT.phoneDisplay,
