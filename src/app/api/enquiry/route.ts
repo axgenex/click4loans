@@ -187,6 +187,73 @@ export async function POST(request: Request) {
       html: htmlBody,
     });
 
+    // Send branded confirmation email to the customer when they provide an email address
+    if (email) {
+      const ackSubject = `We received your ${productLabel} enquiry — CLICK4LOANS`;
+      const ackText = [
+        `Hello ${fullName},`,
+        "",
+        `Thank you for contacting CLICK4LOANS – Your Loan Strategist.`,
+        `We have received your ${productLabel} enquiry and our advisory desk will reach out to you shortly.`,
+        "",
+        "Your Enquiry Summary:",
+        `Requirement: ${productLabel}`,
+        `Approximate Amount: ${amount}`,
+        `Mobile Number: ${phone}`,
+        `City: ${city}`,
+        "",
+        `Need urgent assistance? Call us at ${CONTACT.phoneDisplay} or reply to ${CONTACT.email}.`,
+        "",
+        "Warm regards,",
+        "CLICK4LOANS – Your Loan Strategist",
+        "Anna Nagar, Chennai – 600 040",
+        "www.click4loans.in",
+        "",
+        "T & C: All loans are at the discretion of the respective lenders.",
+      ].join("\n");
+
+      const ackHtml = `
+        <div style="font-family: Inter, Arial, sans-serif; color: #141416; max-width: 600px; margin: 0 auto; border: 1px solid #e4e4e7; border-radius: 12px; overflow: hidden;">
+          <div style="background: linear-gradient(90deg, #ff0000 0%, #ff3300 52%, #ff6600 100%); padding: 20px 24px; color: #ffffff;">
+            <h1 style="margin: 0; font-size: 18px; font-weight: 700;">Thank you, ${escapeHtml(fullName)}!</h1>
+            <p style="margin: 4px 0 0; font-size: 13px; opacity: 0.92;">We received your ${escapeHtml(productLabel)} enquiry.</p>
+          </div>
+          <div style="padding: 22px 24px; background: #ffffff; font-size: 14px; line-height: 1.6;">
+            <p style="margin: 0 0 16px;">
+              Thank you for reaching out to <strong>CLICK4LOANS – Your Loan Strategist</strong>. Our advisory desk is reviewing your request and will contact you shortly.
+            </p>
+            <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; background: #fafafa; border: 1px solid #ececef; border-radius: 8px; overflow: hidden;">
+              <tr><td style="padding: 10px 14px; color: #71717a; width: 165px;">Requirement</td><td style="padding: 10px 14px; font-weight: 600;">${escapeHtml(productLabel)}</td></tr>
+              <tr><td style="padding: 10px 14px; color: #71717a; border-top: 1px solid #ececef;">Approximate Amount</td><td style="padding: 10px 14px; font-weight: 600; border-top: 1px solid #ececef;">${escapeHtml(amount)}</td></tr>
+              <tr><td style="padding: 10px 14px; color: #71717a; border-top: 1px solid #ececef;">Mobile Number</td><td style="padding: 10px 14px; font-weight: 600; border-top: 1px solid #ececef;">${escapeHtml(phone)}</td></tr>
+              <tr><td style="padding: 10px 14px; color: #71717a; border-top: 1px solid #ececef;">City / Location</td><td style="padding: 10px 14px; border-top: 1px solid #ececef;">${escapeHtml(city)}</td></tr>
+            </table>
+            <p style="margin: 18px 0 0; font-size: 13.5px;">
+              Need to speak with us right away? Call <a href="${CONTACT.phoneHref}" style="color: #141416; font-weight: 700; text-decoration: none;">${escapeHtml(CONTACT.phoneDisplay)}</a> or reply to <a href="${CONTACT.emailHref}" style="color: #e00000; font-weight: 600; text-decoration: none;">${escapeHtml(CONTACT.email)}</a>.
+            </p>
+            <p style="margin: 18px 0 0; padding-top: 14px; border-top: 1px solid #ececef; font-size: 12px; color: #71717a; line-height: 1.5;">
+              <strong style="color: #141416;">CLICK4LOANS – Your Loan Strategist</strong><br />
+              Anna Nagar, Chennai – 600 040 · <a href="https://www.click4loans.in" style="color: #71717a;">www.click4loans.in</a><br />
+              T &amp; C: All loans are at the discretion of the respective lenders.
+            </p>
+          </div>
+        </div>
+      `;
+
+      try {
+        await transporter.sendMail({
+          from: `CLICK4LOANS <${from}>`,
+          to: email,
+          replyTo: CONTACT.email,
+          subject: ackSubject,
+          text: ackText,
+          html: ackHtml,
+        });
+      } catch (ackError) {
+        console.error("[SMTP] Failed to send customer confirmation email:", ackError);
+      }
+    }
+
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("[SMTP] Failed to send enquiry email:", error);
